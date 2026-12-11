@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Deck AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-obsidian: #06080d;
+    --bg-arena: #0b0f19;
+    --bg-panel: rgba(15, 20, 32, 0.86);
+    --bg-card: #111624;
+    --bg-elevated: #182034;
+    --border-dim: rgba(148, 163, 184, 0.12);
+    --border-bright: rgba(148, 163, 184, 0.26);
+    --border-gold: rgba(245, 197, 66, 0.55);
+    --gold: #f5c542;
+    --gold-bright: #ffe58f;
+    --gold-deep: #b7791f;
+    --gold-glow: rgba(245, 197, 66, 0.28);
+    --royal: #3b82f6;
+    --royal-bright: #60a5fa;
+    --royal-glow: rgba(59, 130, 246, 0.38);
+    --evo: #c06cff;
+    --evo-glow: rgba(192, 108, 255, 0.45);
+    --elixir: #ec4899;
+    --danger: #f43f5e;
+    --success: #10b981;
+    --text-main: #f8fafc;
+    --text-muted: #8b9bb4;
+    --radius-lg: 16px;
+    --radius-md: 11px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--bg-obsidian);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -8%, rgba(59, 130, 246, 0.22), transparent 65%),
+      radial-gradient(ellipse 50% 35% at 88% 12%, rgba(245, 197, 66, 0.10), transparent 55%),
+      radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
+    color: var(--text-main);
+    margin: 0;
+    padding: 0 0 80px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TOP AJAX PROGRESS BAR */
+  #route-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--royal), var(--gold), var(--evo));
+    box-shadow: 0 0 12px var(--gold);
+    z-index: 999;
+    opacity: 0;
+    transition: width 0.25s ease, opacity 0.2s ease;
+  }
+  #route-loader.active { opacity: 1; width: 78%; }
+  #route-loader.done { opacity: 0; width: 100%; }
+
+  /* STICKY COMMAND HUD */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(8, 11, 18, 0.84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-dim);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .brand-emblem {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ffe58f 0%, #d99b16 65%, #925e08 100%);
+    border: 1px solid #fff3c4;
+    display: grid;
+    place-items: center;
+    color: #181000;
+    box-shadow: 0 0 22px var(--gold-glow), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+    position: relative;
+  }
+
+  .brand-text h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 1.8px;
+    margin: 0;
+    line-height: 1.05;
+    background: linear-gradient(180deg, #ffffff 25%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  nav.arena-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(17, 23, 38, 0.92);
+    padding: 5px;
+    border-radius: 13px;
+    border: 1px solid var(--border-dim);
+  }
+
+  nav.arena-nav a, nav.arena-nav button.tab-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  nav.arena-nav a:hover, nav.arena-nav button.tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  nav.arena-nav a.on, nav.arena-nav button.tab-btn.on {
+    color: #fff;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    border-color: var(--royal-bright);
+    box-shadow: 0 3px 14px var(--royal-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .badge-count {
+    background: var(--gold);
+    color: #140d00;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  /* MAIN SHELL LAYOUT */
+  .shell {
+    max-width: 1220px;
+    margin: 22px auto 0;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* SIDEBAR ARMORY */
+  .filters {
+    background: var(--bg-panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-dim);
+    border-top: 2px solid var(--royal);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    position: sticky;
+    top: 82px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+
+  .armory-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .armory-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+  }
+
+  .drawer-close {
+    display: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-dim);
+    color: #fff;
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .filters details {
+    border-bottom: 1px solid var(--border-dim);
+    padding: 10px 0;
+  }
+  .filters details:last-of-type { border-bottom: none; }
+
+  .filters summary {
+    font-family: 'Rajdhani', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 15px;
+    color: #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+    user-select: none;
+  }
+  .filters summary::-webkit-details-marker { display: none; }
+  .filters summary::after {
+    content: '+';
+    color: var(--text-muted);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .filters details[open] summary::after { content: '−'; color: var(--gold); }
+  .filters summary .n { color: var(--gold); margin-left: 6px; }
+
+  .filters label.f {
+    display: block;
+    font-family: 'Rajdhani', sans-serif;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin: 10px 0 4px;
+  }
+
+  .search-wrap {
+    position: relative;
+    margin-top: 8px;
+  }
+
+  .filters input[type=number], .filters input[type=search], .filters select {
+    width: 100%;
+    background: #080b12;
+    color: #fff;
+    border: 1px solid #263147;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrap input[type=search] { padding-right: 28px; }
+  .search-clear {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 15px;
+    display: none;
+    padding: 2px 5px;
+  }
+  .search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
+
+  .filters input:focus, .filters select:focus {
+    outline: none;
+    border-color: var(--royal);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+  }
+
+  .pick {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-height: 255px;
+    overflow-y: auto;
+    margin-top: 10px;
+    padding-right: 4px;
+  }
+  .pick::-webkit-scrollbar { width: 5px; }
+  .pick::-webkit-scrollbar-thumb { background: #2d3852; border-radius: 99px; }
+
+  .chip {
+    position: relative;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: transform 0.14s ease, color 0.14s ease;
+  }
+  .chip:hover { transform: translateY(-2px); color: #fff; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip img {
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background: #080b12;
+    transition: all 0.15s ease;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .chip span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip input:checked ~ img {
+    border-color: var(--royal-bright);
+    box-shadow: 0 0 12px var(--royal-glow);
+    transform: scale(1.03);
+  }
+  .chip input:checked ~ span { color: var(--royal-bright); font-weight: 700; }
+  .pick.x .chip input:checked ~ img {
+    border-color: var(--danger);
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.45);
+  }
+  .pick.x .chip input:checked ~ span { color: var(--danger); }
+  .chip input:disabled ~ img, .chip input:disabled ~ span { opacity: 0.2; filter: grayscale(1); }
+
+  /* BEVELED ACTION BUTTONS */
+  .go {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffe066 0%, #e5a50a 100%);
+    color: #1c1200;
+    border: 1px solid #fff6c2;
+    border-radius: 10px;
+    padding: 11px 16px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 14px;
+    box-shadow: 0 4px 0 #946300, 0 8px 22px var(--gold-glow);
+    transition: transform 0.1s, filter 0.15s;
+  }
+  .go:hover { filter: brightness(1.06); }
+  .go:active { transform: translateY(3px); box-shadow: 0 1px 0 #946300; }
+
+  .reset-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .reset {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .reset:hover { color: #fff; text-decoration: underline; }
+
+  .sync-badge {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--success);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  /* MAIN ARENA CONTENT */
+  #arena-main {
+    min-width: 0;
+    transition: opacity 0.18s ease;
+  }
+  #arena-main.loading { opacity: 0.45; pointer-events: none; }
+
+  .feed-header {
+    background: linear-gradient(90deg, rgba(20, 27, 43, 0.85), rgba(13, 17, 28, 0.45));
+    border: 1px solid var(--border-dim);
+    border-left: 3px solid var(--gold);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+  }
+
+  .feed-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .feed-header h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    margin: 0;
+    color: #fff;
+  }
+
+  .deck-counter {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-dim);
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: var(--gold-bright);
+  }
+
+  .note { color: var(--text-muted); font-size: 13px; margin-top: 5px; }
+
+  /* INTERACTIVE FILTER PILLS */
+  .active-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .pill-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #bfdbfe;
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .pill-btn:hover {
+    background: rgba(59, 130, 246, 0.32);
+    color: #fff;
+  }
+  .pill-btn.exc {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.45);
+    color: #fecdd3;
+  }
+  .pill-btn.exc:hover { background: rgba(244, 63, 94, 0.3); color: #fff; }
+  .pill-btn.meta-pill {
+    background: rgba(245, 197, 66, 0.14);
+    border-color: rgba(245, 197, 66, 0.45);
+    color: var(--gold-bright);
+  }
+  .pill-btn .x-mark { opacity: 0.75; font-size: 14px; }
+
+  .warn {
+    background: linear-gradient(90deg, rgba(245, 197, 66, 0.16), rgba(245, 197, 66, 0.04));
+    border: 1px solid rgba(245, 197, 66, 0.3);
+    border-left: 3px solid var(--gold);
+    color: #fde047;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  /* DECK BATTLE CHEST */
+  .deck {
+    background: linear-gradient(165deg, rgba(22, 29, 45, 0.94) 0%, rgba(11, 15, 24, 0.98) 100%);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 22px;
+    position: relative;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
+    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .deck::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent 40%, rgba(245,197,66,0.18));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .deck:hover {
+    border-color: var(--border-gold);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(245, 197, 66, 0.08);
+  }
+
+  .deck-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+
+  .deck h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+    margin: 0 0 5px;
+    color: #fff;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .stat-chip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-dim);
+    padding: 2px 9px;
+    border-radius: 6px;
+    color: #cbd5e1;
+  }
+
+  .elixir-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(157, 23, 77, 0.28));
+    border: 1px solid rgba(244, 114, 182, 0.55);
+    color: #f9a8d4;
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+
+  .fav-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-bright);
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 13px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .fav-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(245, 197, 66, 0.08); }
+  .fav-btn.saved {
+    background: linear-gradient(180deg, rgba(245, 197, 66, 0.24), rgba(180, 120, 10, 0.22));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 14px var(--gold-glow);
+  }
+
+  /* 8-CARD BATTLE GRID WITH 3D TILT & FOIL */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    perspective: 900px;
+  }
+  @media (max-width: 540px) { .grid { gap: 7px; } }
+
+  .card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    background: linear-gradient(180deg, #171f33 0%, #0d121e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 7px 7px 9px;
+    text-align: center;
+    font-size: 12px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.16s ease-out, box-shadow 0.2s ease, border-color 0.2s ease;
+    overflow: hidden;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .card:hover {
+    z-index: 3;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.7);
+  }
+  .card:hover::after { opacity: 1; }
+
+  .card-art {
+    position: relative;
+    margin-bottom: 6px;
+  }
+  .card img {
+    width: 100%;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .cost-drop {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 23px;
+    height: 23px;
+    background: linear-gradient(135deg, #ff66b2 0%, #b81d65 100%);
+    border: 1.5px solid #ffd6ea;
+    border-radius: 50% 50% 50% 4px;
+    transform: rotate(-45deg);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
+    z-index: 2;
+  }
+  .cost-drop span {
+    transform: rotate(45deg);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: #fff;
+    line-height: 1;
+  }
+
+  /* MYTHIC EVO & HERO FRAMES */
+  .card.EVO {
+    border-color: var(--evo);
+    background: linear-gradient(180deg, rgba(192, 108, 255, 0.22) 0%, #101423 100%);
+    box-shadow: 0 0 18px rgba(192, 108, 255, 0.25);
+  }
+  .card.HERO {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(245, 197, 66, 0.22) 0%, #141622 100%);
+    box-shadow: 0 0 18px rgba(245, 197, 66, 0.25);
+  }
+
+  .c-name {
+    font-weight: 600;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+
+  .c-stats {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .lvl { color: var(--gold-bright); }
+  .no { color: var(--danger); }
+  .ok { color: var(--success); }
+
+  .slot-tag {
+    margin-top: 4px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* DECK FOOTER ACTIONS */
+  .btns {
+    margin-top: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btns a, .btns button {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    border-radius: 9px;
+    padding: 9px 18px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btns a.launch {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #fff;
+    border: 1px solid #93c5fd;
+    box-shadow: 0 3px 0 #1e3a8a, 0 8px 18px var(--royal-glow);
+  }
+  .btns a.launch:hover { filter: brightness(1.1); }
+  .btns a.launch:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e3a8a; }
+
+  .btns button.copy-btn {
+    background: var(--bg-elevated);
+    color: #e2e8f0;
+    border: 1px solid var(--border-bright);
+  }
+  .btns button.copy-btn:hover { background: #232e47; color: #fff; border-color: #64748b; }
+
+  /* VAULT VIEW */
+  #saved-view { display: none; }
+  #saved-view.active { display: block; }
+  #live-view.hidden { display: none; }
+
+  .vault-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .vault-tool-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-bright);
+    color: #cbd5e1;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .vault-tool-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* MOBILE DRAWER & FLOATING CONTROLS */
+  #drawer-fab {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 60;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffe066 0%, #e5a50a 100%);
+    color: #1c1200;
+    border: 1px solid #fff6c2;
+    border-radius: 99px;
+    padding: 11px 18px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 18px var(--gold-glow);
+    cursor: pointer;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 10, 0.76);
+    backdrop-filter: blur(4px);
+    z-index: 65;
+  }
+  #drawer-backdrop.open { display: block; }
+
+  #top-fab {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: rgba(17, 23, 38, 0.92);
+    border: 1px solid var(--border-bright);
+    color: var(--gold);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: all 0.2s ease;
+    z-index: 55;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  }
+  #top-fab.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  #top-fab:hover { border-color: var(--gold); background: #1e293b; }
+
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; }
+    #drawer-fab { display: inline-flex; }
+    .drawer-close { display: inline-grid; place-items: center; }
+    .filters {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(340px, 88vw);
+      max-height: 100vh;
+      overflow-y: auto;
+      border-radius: 0 18px 18px 0;
+      z-index: 70;
+      transform: translateX(-105%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .filters.open { transform: translateX(0); }
+  }
+
+  /* TOAST HUD */
+  #toast {
+    position: fixed;
+    bottom: 72px;
+    right: 20px;
+    background: #0f1626;
+    border: 1px solid var(--gold);
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 10px 16px;
+    border-radius: 11px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+    transform: translateY(30px);
+    opacity: 0;
+    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  #toast button {
+    background: var(--gold);
+    color: #140d00;
+    border: none;
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .tag-form { display: flex; gap: 6px; }
+  .tag-form input {
+    width: 150px; background: rgba(17, 23, 38, 0.92); color: var(--text-main);
+    border: 1px solid var(--border-bright); border-radius: 9px; padding: 8px 10px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .tag-form input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-glow); }
+  .tag-form button {
+    background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff;
+    border: 1px solid var(--royal-bright); border-radius: 9px; padding: 8px 14px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: 0.9px;
+    text-transform: uppercase; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="route-loader"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand" data-nav>
+      <div class="brand-emblem">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Royal Deck AI</h1>
+        <div class="brand-sub">Arena Command HUD</div>
+      </div>
+    </a>
+
+    <nav class="arena-nav">
+      <a href="/" data-nav class="{{ 'on' if request.path == '/' }}">For You</a>
+      <a href="/near" data-nav class="{{ 'on' if request.path == '/near' }}">Near Level</a>
+      <a href="/meta" data-nav class="{{ 'on' if request.path == '/meta' }}">Meta</a>
+      <a href="/stats">My Stats</a>
+      <button type="button" class="tab-btn" id="nav-saved" onclick="ArenaStore.setView('vault')">
+        Vault <span class="badge-count" id="saved-count">0</span>
+      </button>
+    </nav>
+    <form class="tag-form" method="get" action="{{ request.path }}">
+      <input type="text" name="tag" value="{{ tag }}" placeholder="#PLAYERTAG" maxlength="16" autocomplete="off" aria-label="Player tag">
+      <button type="submit">Load</button>
+    </form>
+  </div>
+</header>
+
+<div id="drawer-backdrop" onclick="ArenaUI.toggleDrawer(false)"></div>
+
+<div class="shell">
+  <form method="get" id="filter-form" class="filters" onchange="ArenaFilters.syncConstraints()">
+    <div class="armory-head">
+      <span class="armory-title">Armory Filters</span>
+      <button type="button" class="drawer-close" onclick="ArenaUI.toggleDrawer(false)" aria-label="Close">&times;</button>
+    </div>
+
+    <details open>
+      <summary>Must Include <span class="n">(<span id="ci">0</span>/2)</span></summary>
+      <div class="search-wrap">
+        <input type="search" id="inc-search" placeholder="Search cards (Press /)..." oninput="ArenaFilters.search(this)" onkeydown="if(event.key==='Enter')event.preventDefault()">
+        <button type="button" class="search-clear" onclick="ArenaFilters.clearSearch(this)">&times;</button>
+      </div>
+      <div class="pick" data-max="2" data-name="inc">
+        {% for c in pick %}
+        <label class="chip" data-n="{{ c.name|lower }}">
+          <input type="checkbox" name="inc" value="{{ c.name }}" {{ 'checked' if c.name in f.inc }}>
+          <img src="{{ c.img }}" alt="{{ c.name }}" loading="lazy"><span>{{ c.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </details>
+
+    <details {{ 'open' if f.exc }}>
+      <summary>Exclude <span class="n">(<span id="ce">0</span>/3)</span></summary>
+      <div class="search-wrap">
+        <input type="search" placeholder="Filter excluded cards..." oninput="ArenaFilters.search(this)" onkeydown="if(event.key==='Enter')event.preventDefault()">
+        <button type="button" class="search-clear" onclick="ArenaFilters.clearSearch(this)">&times;</button>
+      </div>
+      <div class="pick x" data-max="3" data-name="exc">
+        {% for c in pick %}
+        <label class="chip" data-n="{{ c.name|lower }}">
+          <input type="checkbox" name="exc" value="{{ c.name }}" {{ 'checked' if c.name in f.exc }}>
+          <img src="{{ c.img }}" alt="{{ c.name }}" loading="lazy"><span>{{ c.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </details>
+
+    <details {{ 'open' if f.wc }}>
+      <summary>Win Condition</summary>
+      <select name="wc">
+        <option value="">Any Win Condition</option>
+        {% for w in wincons %}<option value="{{ w }}" {{ 'selected' if f.wc == w }}>{{ w }}</option>{% endfor %}
+      </select>
+    </details>
+
+    <details {{ 'open' if f.me or f.mg }}>
+      <summary>Deck Limits</summary>
+      <label class="f">Max Avg Elixir</label>
+      <input type="number" step="0.1" min="2" max="6" name="me" value="{{ f.me or '' }}" placeholder="e.g. 3.8">
+      <label class="f">Min Games Played</label>
+      <input type="number" min="1" name="mg" value="{{ f.mg or '' }}" placeholder="Page default">
+    </details>
+
+    <details open>
+      <summary>Sort Priority</summary>
+      <select name="so">
+        <option value="best" {{ 'selected' if f.so == 'best' }}>Best Match</option>
+        <option value="wr" {{ 'selected' if f.so == 'wr' }}>Win Rate</option>
+        <option value="games" {{ 'selected' if f.so == 'games' }}>Most Games</option>
+        <option value="lvl" {{ 'selected' if f.so == 'lvl' }}>Your Avg Level</option>
+      </select>
+    </details>
+
+    <button class="go" type="submit">Deploy Filters</button>
+    <div class="reset-row">
+      <button type="button" class="reset" onclick="ArenaFilters.reset()">Reset Filters</button>
+      <span class="sync-badge"><span class="sync-dot"></span>State Live</span>
+    </div>
+  </form>
+
+  <main id="arena-main">
+    <!-- LIVE FLASK FEED -->
+    <div id="live-view">
+      <div class="feed-header">
+        <div class="feed-title-row">
+          <h2>{{ heading }}</h2>
+          <span class="deck-counter">{{ decks|length }} Decks Loaded</span>
+        </div>
+        <div class="note">{{ note }}</div>
+
+        {% if f.inc or f.exc or f.wc or f.me or f.mg %}
+        <div class="active-pills">
+          {% for name in f.inc %}
+            <button type="button" class="pill-btn" onclick="ArenaFilters.removeParam('inc', {{ name|tojson }})">+ {{ name }} <span class="x-mark">&times;</span></button>
+          {% endfor %}
+          {% for name in f.exc %}
+            <button type="button" class="pill-btn exc" onclick="ArenaFilters.removeParam('exc', {{ name|tojson }})">&minus; {{ name }} <span class="x-mark">&times;</span></button>
+          {% endfor %}
+          {% if f.wc %}
+            <button type="button" class="pill-btn meta-pill" onclick="ArenaFilters.removeParam('wc', '')">WinCon: {{ f.wc }} <span class="x-mark">&times;</span></button>
+          {% endif %}
+          {% if f.me %}
+            <button type="button" class="pill-btn meta-pill" onclick="ArenaFilters.removeParam('me', '')">Max Elixir: {{ f.me }} <span class="x-mark">&times;</span></button>
+          {% endif %}
+          {% if f.mg %}
+            <button type="button" class="pill-btn meta-pill" onclick="ArenaFilters.removeParam('mg', '')">Min Games: {{ f.mg }} <span class="x-mark">&times;</span></button>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if loose %}
+      <div class="warn">Low sample size for exact card combo. Deck built around picks; win rate reflects broader archetype.</div>
+      {% endif %}
+
+      {% for d in decks %}
+      {% set deck_id = d.title ~ '|' ~ d.text %}
+      {% set deck_payload = {
+        'id': deck_id,
+        'title': d.title,
+        'sub': d.sub,
+        'own': d.own,
+        'elixir': "%.1f"|format(d.elixir),
+        'link': d.link,
+        'text': d.text,
+        'cards': d.cards
+      } %}
+      <div class="deck" data-deck-id="{{ deck_id }}">
+        <script type="application/json" class="deck-json">{{ deck_payload|tojson }}</script>
+        <div class="deck-top">
+          <div>
+            <h2>{{ d.title }}</h2>
+            <div class="meta">
+              <span class="stat-chip">{{ d.sub }}</span>
+              {% if d.tagline %}<span class="stat-chip">{{ d.tagline }}</span>{% endif %}
+              <span class="stat-chip">{{ d.own }}</span>
+              <span class="elixir-pill">{{ "%.1f"|format(d.elixir) }} ELIXIR</span>
+            </div>
+          </div>
+          <button type="button" class="fav-btn" data-save-id="{{ deck_id }}" onclick="ArenaStore.toggleDeck(this.dataset.saveId)">
+            &#9734; Save
+          </button>
+        </div>
+
+        <div class="grid">
+          {% for c in d.cards %}
+          <div class="card {{ c.kind or '' }}">
+            <div class="card-art">
+              <div class="cost-drop"><span>{{ c.cost }}</span></div>
+              <img src="{{ c.img }}" alt="{{ c.name }}" loading="lazy">
+            </div>
+            <div class="c-name" title="{{ c.name }}">{{ c.name }}</div>
+            <div class="c-stats">
+              {% if c.lvl %}<span class="lvl">LVL {{ c.lvl }}</span>{% else %}<span class="no">LOCKED</span>{% endif %}
+            </div>
+            {% if c.kind %}
+              <div class="slot-tag {{ 'ok' if c.slot_ok else 'no' }}">{{ c.kind }} {{ '✓' if c.slot_ok else '✗' }}</div>
+            {% endif %}
+            {% if c.no_art %}
+              <div class="note" style="font-size:10px">no evo art</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="btns">
+          <a class="launch" href="{{ d.link }}">Copy to Game</a>
+          <button type="button" class="copy-btn" onclick='ArenaUI.copyText({{ d.text|tojson }}, this)'>Copy Names</button>
+          {% if d.guide %}<a class="copy-btn" style="text-decoration:none" href="/guide/{{ d.guide }}" target="_blank" rel="noopener">How to play</a>{% endif %}
+        </div>
+      </div>
+      {% else %}
+        <div class="deck">
+          {% if not tag %}
+          <h2>No Player Loaded</h2>
+          <p class="note">Type your tag in the top bar. Find it in game under your name.</p>
+          {% else %}
+          <h2>No Decks Matched</h2>
+          <p class="note">Strip a filter chip above, lower min games, or refresh battle logs (<code>uv run .\near.py</code>).</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {% if more_n %}
+        <div style="text-align:center;margin:8px 0 24px">
+          <button type="button" class="go" style="max-width:280px" onclick="ArenaFilters.more({{ more_n }})">Load more decks</button>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- SAVED VAULT VIEW -->
+    <div id="saved-view">
+      <div class="feed-header">
+        <div class="feed-title-row">
+          <h2>Saved Deck Vault</h2>
+          <span class="deck-counter" id="vault-total-label">0 Stored</span>
+        </div>
+        <div class="note">Persisted in browser storage across all arena modes and sessions.</div>
+        <div class="vault-tools">
+          <button type="button" class="vault-tool-btn" onclick="ArenaStore.exportVault()">Export JSON</button>
+          <button type="button" class="vault-tool-btn" onclick="ArenaStore.importVault()">Import JSON</button>
+        </div>
+      </div>
+      <div id="saved-list"></div>
+    </div>
+  </main>
+</div>
+
+<button type="button" id="drawer-fab" onclick="ArenaUI.toggleDrawer(true)">
+  Armory <span class="badge-count" id="fab-filter-count">0</span>
+</button>
+
+<button type="button" id="top-fab" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Back to top">&uarr;</button>
+
+<div id="toast"></div>
+
+<script>
+/* 1. REACTIVE CENTRAL STORE */
+const ArenaStore = {
+  KEYS: {
+    VAULT: 'royal_arena_vault_v2',
+    FILTERS: 'royal_route_filters_v2',
+    SCROLL: 'royal_route_scroll_v2'
+  },
+  state: {
+    route: window.location.pathname,
+    view: 'live',
+    vault: [],
+    liveRegistry: new Map(),
+    listeners: new Set()
+  },
+
+  init() {
+    try {
+      this.state.vault = JSON.parse(localStorage.getItem(this.KEYS.VAULT)) || [];
+    } catch {
+      this.state.vault = [];
+    }
+    this.indexLiveDecks();
+    this.notify();
+  },
+
+  subscribe(fn) {
+    this.state.listeners.add(fn);
+    return () => this.state.listeners.delete(fn);
+  },
+
+  notify() {
+    this.state.listeners.forEach(fn => fn(this.state));
+  },
+
+  indexLiveDecks() {
+    this.state.liveRegistry.clear();
+    document.querySelectorAll('#live-view .deck[data-deck-id]').forEach(el => {
+      const script = el.querySelector('script.deck-json');
+      if (script) {
+        try {
+          const data = JSON.parse(script.textContent);
+          this.state.liveRegistry.set(data.id, data);
+        } catch {}
+      }
+    });
+  },
+
+  setView(view) {
+    this.state.view = view;
+    this.notify();
+    if (view === 'vault') window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  persistVault() {
+    localStorage.setItem(this.KEYS.VAULT, JSON.stringify(this.state.vault));
+    this.notify();
+  },
+
+  toggleDeck(id) {
+    const idx = this.state.vault.findIndex(d => d.id === id);
+    if (idx >= 0) {
+      const [removed] = this.state.vault.splice(idx, 1);
+      this.persistVault();
+      ArenaUI.toast('Removed from Vault', 'Undo', () => {
+        this.state.vault.splice(idx, 0, removed);
+        this.persistVault();
+        ArenaUI.toast('Deck restored');
+      });
+    } else {
+      const deck = this.state.liveRegistry.get(id);
+      if (!deck) return;
+      this.state.vault.unshift(deck);
+      this.persistVault();
+      ArenaUI.toast('Locked into Vault');
+    }
+  },
+
+  exportVault() {
+    const json = JSON.stringify(this.state.vault, null, 2);
+    navigator.clipboard.writeText(json);
+    ArenaUI.toast('Vault JSON copied to clipboard');
+  },
+
+  importVault() {
+    const raw = prompt('Paste exported Vault JSON:');
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error();
+      const existing = new Set(this.state.vault.map(d => d.id));
+      let added = 0;
+      parsed.forEach(d => {
+        if (d && d.id && Array.isArray(d.cards) && !existing.has(d.id)) {
+          this.state.vault.push(d);
+          added++;
+        }
+      });
+      this.persistVault();
+      ArenaUI.toast(`Imported ${added} deck(s)`);
+    } catch {
+      ArenaUI.toast('Invalid JSON payload');
+    }
+  },
+
+  getSavedQuery(route) {
+    try {
+      const map = JSON.parse(localStorage.getItem(this.KEYS.FILTERS) || '{}');
+      return map[route] || '';
+    } catch {
+      return '';
+    }
+  },
+
+  setSavedQuery(route, qs) {
+    try {
+      const map = JSON.parse(localStorage.getItem(this.KEYS.FILTERS) || '{}');
+      if (qs) map[route] = qs;
+      else delete map[route];
+      localStorage.setItem(this.KEYS.FILTERS, JSON.stringify(map));
+    } catch {}
+  },
+
+  saveScroll(route) {
+    try {
+      const map = JSON.parse(sessionStorage.getItem(this.KEYS.SCROLL) || '{}');
+      map[route] = window.scrollY;
+      sessionStorage.setItem(this.KEYS.SCROLL, JSON.stringify(map));
+    } catch {}
+  },
+
+  getScroll(route) {
+    try {
+      const map = JSON.parse(sessionStorage.getItem(this.KEYS.SCROLL) || '{}');
+      return map[route] || 0;
+    } catch {
+      return 0;
+    }
+  }
+};
+
+/* 2. ZERO-RELOAD AJAX ROUTER */
+const ArenaRouter = {
+  async go(url, { push = true, restoreScroll = false } = {}) {
+    const loader = document.getElementById('route-loader');
+    const main = document.getElementById('arena-main');
+
+    ArenaStore.saveScroll(ArenaStore.state.route);
+    loader.className = 'active';
+    main.classList.add('loading');
+
+    try {
+      const res = await fetch(url, { headers: { 'X-Requested-With': 'ArenaHUD' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+
+      const nextMain = doc.getElementById('arena-main');
+      const nextForm = doc.getElementById('filter-form');
+      if (!nextMain || !nextForm) throw new Error('Partial missing');
+
+      document.getElementById('arena-main').innerHTML = nextMain.innerHTML;
+      document.getElementById('filter-form').innerHTML = nextForm.innerHTML;
+
+      const parsedUrl = new URL(url, window.location.origin);
+      ArenaStore.state.route = parsedUrl.pathname;
+      ArenaStore.state.view = 'live';
+
+      if (push) history.pushState({}, '', parsedUrl.pathname + parsedUrl.search);
+
+      ArenaStore.indexLiveDecks();
+      ArenaFilters.syncConstraints();
+      ArenaUI.bindCardPhysics();
+      ArenaStore.notify();
+
+      const targetY = restoreScroll ? ArenaStore.getScroll(parsedUrl.pathname) : 0;
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+    } catch {
+      window.location.href = url;
+    } finally {
+      main.classList.remove('loading');
+      loader.className = 'done';
+      setTimeout(() => { loader.className = ''; }, 250);
+    }
+  }
+};
+
+/* 3. ARMORY FILTER CONTROLLER */
+const ArenaFilters = {
+  search(input) {
+    const q = input.value.trim().toLowerCase();
+    const box = input.closest('details').querySelector('.pick');
+    box.querySelectorAll('.chip').forEach(c => {
+      c.style.display = c.dataset.n.includes(q) ? '' : 'none';
+    });
+  },
+
+  clearSearch(btn) {
+    const input = btn.previousElementSibling;
+    input.value = '';
+    this.search(input);
+    input.focus();
+  },
+
+  syncConstraints() {
+    const sel = { inc: new Set(), exc: new Set() };
+    document.querySelectorAll('.pick input:checked').forEach(i => sel[i.name].add(i.value));
+    document.querySelectorAll('.pick').forEach(box => {
+      const nm = box.dataset.name;
+      const other = nm === 'inc' ? 'exc' : 'inc';
+      const max = +box.dataset.max;
+      box.querySelectorAll('input').forEach(i => {
+        i.disabled = !i.checked && (sel[nm].size >= max || sel[other].has(i.value));
+      });
+    });
+
+    const ci = document.getElementById('ci');
+    const ce = document.getElementById('ce');
+    if (ci) ci.textContent = sel.inc.size;
+    if (ce) ce.textContent = sel.exc.size;
+
+    const form = document.getElementById('filter-form');
+    const fd = new FormData(form);
+    let activeCount = sel.inc.size + sel.exc.size;
+    if (fd.get('wc')) activeCount++;
+    if (fd.get('me')) activeCount++;
+    if (fd.get('mg')) activeCount++;
+    document.getElementById('fab-filter-count').textContent = activeCount;
+  },
+
+  submitForm(e) {
+    if (e) e.preventDefault();
+    const form = document.getElementById('filter-form');
+    const fd = new FormData(form);
+    const params = new URLSearchParams();
+    for (const [k, v] of fd.entries()) {
+      if (String(v).trim() !== '') params.append(k, v);
+    }
+    const qs = params.toString();
+    const route = ArenaStore.state.route;
+    ArenaStore.setSavedQuery(route, qs);
+    ArenaUI.toggleDrawer(false);
+    ArenaRouter.go(qs ? `${route}?${qs}` : route);
+  },
+
+  removeParam(name, val) {
+    const form = document.getElementById('filter-form');
+    if (name === 'inc' || name === 'exc') {
+      form.querySelectorAll(`input[name="${name}"]`).forEach(cb => {
+        if (cb.value === val) cb.checked = false;
+      });
+    } else {
+      const el = form.querySelector(`[name="${name}"]`);
+      if (el) el.value = '';
+    }
+    this.syncConstraints();
+    this.submitForm();
+  },
+
+  reset() {
+    const route = ArenaStore.state.route;
+    ArenaStore.setSavedQuery(route, '');
+    ArenaUI.toggleDrawer(false);
+    ArenaRouter.go(route);
+  },
+
+  more(n) {
+    const fd = new FormData(document.getElementById('filter-form'));
+    const p = new URLSearchParams();
+    for (const [k, v] of fd.entries()) {
+      if (String(v).trim() !== '') p.append(k, v);
+    }
+    p.set('n', n);
+    ArenaRouter.go(`${ArenaStore.state.route}?${p.toString()}`, { push: true, restoreScroll: true });
+  },
+};
+
+/* 4. UI RENDERER & INTERACTION PHYSICS */
+const ArenaUI = {
+  _toastTimer: null,
+
+  toast(msg, actionLabel, onAction) {
+    const t = document.getElementById('toast');
+    t.innerHTML = `<span>${this.esc(msg)}</span>`;
+    if (actionLabel && onAction) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = actionLabel;
+      btn.onclick = () => {
+        t.classList.remove('show');
+        onAction();
+      };
+      t.appendChild(btn);
+    }
+    t.classList.add('show');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  },
+
+  copyText(text, btn) {
+    navigator.clipboard.writeText(text);
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    this.toast('Deck list copied to clipboard');
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  },
+
+  toggleDrawer(open) {
+    document.getElementById('filter-form').classList.toggle('open', open);
+    document.getElementById('drawer-backdrop').classList.toggle('open', open);
+  },
+
+  bindCardPhysics() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('.card').forEach(card => {
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = '1';
+      card.addEventListener('pointermove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        card.style.setProperty('--rx', `${((0.5 - y) * 14).toFixed(2)}deg`);
+        card.style.setProperty('--ry', `${((x - 0.5) * 14).toFixed(2)}deg`);
+        card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    });
+  },
+
+  render(state) {
+    // 1. Sync Top Nav Tabs
+    const navSaved = document.getElementById('nav-saved');
+    document.querySelectorAll('nav.arena-nav a[data-nav]').forEach(a => {
+      const targetPath = new URL(a.href).pathname;
+      a.classList.toggle('on', state.view === 'live' && targetPath === state.route);
+    });
+    navSaved.classList.toggle('on', state.view === 'vault');
+
+    // 2. Toggle Live vs Vault Container
+    document.getElementById('live-view').classList.toggle('hidden', state.view !== 'live');
+    document.getElementById('saved-view').classList.toggle('active', state.view === 'vault');
+
+    // 3. Sync Save Buttons & Counters
+    const ids = new Set(state.vault.map(d => d.id));
+    document.getElementById('saved-count').textContent = state.vault.length;
+    document.getElementById('vault-total-label').textContent = `${state.vault.length} Stored`;
+
+    document.querySelectorAll('[data-save-id]').forEach(btn => {
+      const saved = ids.has(btn.dataset.saveId);
+      btn.classList.toggle('saved', saved);
+      btn.innerHTML = saved ? '&#9733; Saved' : '&#9734; Save';
+    });
+
+    // 4. Render Vault Deck List
+    const list = document.getElementById('saved-list');
+    if (!state.vault.length) {
+      list.innerHTML = `
+        <div class="deck">
+          <h2>Vault Empty</h2>
+          <p class="note">Hit <b>&#9734; Save</b> on any deck to lock it into your personal armory.</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = state.vault.map(d => `
+      <div class="deck">
+        <div class="deck-top">
+          <div>
+            <h2>${this.esc(d.title)}</h2>
+            <div class="meta">
+              <span class="stat-chip">${this.esc(d.sub)}</span>
+              <span class="stat-chip">${this.esc(d.own)}</span>
+              <span class="elixir-pill">${this.esc(d.elixir)} ELIXIR</span>
+            </div>
+          </div>
+          <button type="button" class="fav-btn saved" onclick='ArenaStore.toggleDeck(${JSON.stringify(d.id)})'>
+            &times; Remove
+          </button>
+        </div>
+        <div class="grid">
+          ${d.cards.map(c => `
+            <div class="card ${this.esc(c.kind || '')}">
+              <div class="card-art">
+                <div class="cost-drop"><span>${this.esc(c.cost)}</span></div>
+                <img src="${this.esc(c.img)}" alt="${this.esc(c.name)}" loading="lazy">
+              </div>
+              <div class="c-name" title="${this.esc(c.name)}">${this.esc(c.name)}</div>
+              <div class="c-stats">
+                ${c.lvl ? `<span class="lvl">LVL ${this.esc(c.lvl)}</span>` : `<span class="no">LOCKED</span>`}
+              </div>
+              ${c.kind ? `<div class="slot-tag ${c.slot_ok ? 'ok' : 'no'}">${this.esc(c.kind)} ${c.slot_ok ? '✓' : '✗'}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+        <div class="btns">
+          <a class="launch" href="${this.esc(d.link)}">Copy to Game</a>
+          <button type="button" class="copy-btn" onclick='ArenaUI.copyText(${JSON.stringify(d.text)}, this)'>Copy Names</button>
+        </div>
+      </div>
+    `).join('');
+
+    this.bindCardPhysics();
+  },
+
+  esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+};
+
+/* BOOTSTRAP & GLOBAL EVENTS */
+ArenaStore.subscribe(state => ArenaUI.render(state));
+ArenaStore.init();
+ArenaFilters.syncConstraints();
+ArenaUI.bindCardPhysics();
+
+// Smooth initial filter hydration without double-reload flash
+if (!window.location.search) {
+  const savedQs = ArenaStore.getSavedQuery(window.location.pathname);
+  if (savedQs) {
+    ArenaRouter.go(`${window.location.pathname}?${savedQs}`, { push: false });
+  }
+}
+
+// Intercept top nav clicks for zero-reload AJAX transitions
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[data-nav]');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  const targetPath = new URL(link.href).pathname;
+  if (ArenaStore.state.view === 'vault' && targetPath === ArenaStore.state.route) {
+    ArenaStore.setView('live');
+    return;
+  }
+  const savedQs = ArenaStore.getSavedQuery(targetPath);
+  const dest = savedQs ? `${targetPath}?${savedQs}` : targetPath;
+  ArenaRouter.go(dest, { push: true, restoreScroll: true });
+});
+
+// Intercept filter form submit
+document.getElementById('filter-form').addEventListener('submit', e => ArenaFilters.submitForm(e));
+
+// Browser back/forward support
+window.addEventListener('popstate', () => {
+  ArenaRouter.go(window.location.pathname + window.location.search, { push: false, restoreScroll: true });
+});
+
+// Keyboard shortcuts: '/' focuses card search, 'Escape' closes mobile drawer
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    ArenaUI.toggleDrawer(true);
+    const search = document.getElementById('inc-search');
+    if (search) search.focus();
+  } else if (e.key === 'Escape') {
+    ArenaUI.toggleDrawer(false);
+  }
+});
+
+// Floating back-to-top visibility
+window.addEventListener('scroll', () => {
+  document.getElementById('top-fab').classList.toggle('show', window.scrollY > 420);
+}, { passive: true });
+</script>
+</body>
+</html>

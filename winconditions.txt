@@ -1,0 +1,26 @@
+All 22 win conditions
+Direct tower attackers
+Hog Rider — Fast melee troop that targets buildings.
+Giant — High-health tank that attacks buildings.
+Royal Giant — Ranged building-targeting tank.
+Goblin Giant — Tank that carries Spear Goblins and targets buildings.
+Electro Giant — Tank that damages nearby troops and buildings through its electric radius.
+Battle Ram — Charges buildings and spawns Barbarians after connecting.
+Ram Rider — Targets buildings while slowing enemy troops.
+P.E.K.K.A — Heavy single-target attacker that can become a tower threat after defending.
+Mega Knight — Jumping tank that can counterpush toward a tower.
+Air and beatdown win conditions
+Balloon — Flies directly to buildings and deals very high bomb damage.
+Golem — Extremely durable tank that splits into Golemites when destroyed.
+Lava Hound — Flying tank that targets buildings and splits into Lava Pups.
+Elixir Golem — Low-cost tank that gives the opponent Elixir when its forms are defeated.
+Swarm and spell-based win conditions
+Goblin Barrel — Sends Goblins directly to a tower.
+Graveyard — Spawns Skeletons around a target area, usually supported by a tank or spell.
+Royal Hogs — Four building-targeting Hogs that create split-lane pressure.
+Three Musketeers — Expensive ranged unit that can overwhelm towers when split or supported.
+Wall Breakers — Fast units that run to buildings and explode on contact.
+Miner — Can be deployed anywhere and repeatedly chips towers or tanks for other attackers.
+Goblin Drill — Burrows to a target location and spawns Goblins beside the tower.
+X-Bow — Siege building that can lock onto and damage a Crown Tower from the player’s side of the arena.
+Mortar — Siege building that attacks distant targets and can chip Crown Towers.
